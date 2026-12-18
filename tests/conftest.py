@@ -11,7 +11,6 @@ def app(tmp_path):
         database_url=f"sqlite:///{tmp_path}/test.db",
         data_dir=tmp_path / "files",
         batch_size=2,
-        lease_seconds=1,
     )
     return create_app(settings)
 
