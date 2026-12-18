@@ -1,5 +1,22 @@
 # RowForge
 
+[Million-row benchmark](docs/scale.md) · [Watch the demo](docs/demo.gif)
+
+<details>
+<summary>Architecture and recorded walkthrough</summary>
+
+```mermaid
+flowchart LR
+CSV --> API --> SQL[(SQL leases)]
+API --> Redis --> Workers
+SQL --> Workers --> Validation --> Exports
+Exports -. Optional archive .-> S3
+```
+
+![Sample workflow](docs/demo.gif)
+
+</details>
+
 **[Try the CSV editor](https://anishchinnam.github.io/rowforge/)**
 
 Correct a sample email, inspect excluded rows and download the cleaned CSV. The demo runs in your browser without an account. Build the static preview with `python3 scripts/build_demo.py` and serve `site/`.
