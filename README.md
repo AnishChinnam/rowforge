@@ -1,5 +1,9 @@
 # RowForge
 
+**[Try the CSV editor](https://anishchinnam.github.io/rowforge/)**
+
+Correct a sample email, inspect excluded rows and download the cleaned CSV. The demo runs in your browser without an account. Build the static preview with `python3 scripts/build_demo.py` and serve `site/`.
+
 [![Tests](https://github.com/AnishChinnam/rowforge/actions/workflows/tests.yml/badge.svg)](https://github.com/AnishChinnam/rowforge/actions/workflows/tests.yml)
 
 **A private CSV processing workspace with durable jobs, recoverable workers, and downloadable validation reports.**
