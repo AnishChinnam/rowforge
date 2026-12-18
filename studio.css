@@ -1,0 +1,23 @@
+
+#auth-view{background:#f5f4ef}
+#auth-view .auth-story{overflow:hidden}
+.paper{position:absolute;right:3%;top:108px;width:29%;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+.paper g{animation:stack .62s cubic-bezier(.2,.7,.3,1) backwards;animation-delay:calc(var(--layer)*80ms)}
+@keyframes stack{from{transform:translateY(-24px);opacity:0}}
+button,.primary,.secondary{transition:background-color .16s,color .16s,filter .16s}
+}
+#auth-view h1{font-size:clamp(48px,5.2vw,78px);letter-spacing:-.06em}
+#auth-view .story-main>p{max-width:min(61%,510px);line-height:1.5}
+#auth-view .sheet{margin:32px 0 0}
+#auth-view .sheet tbody td:last-child{background:#eaf6eb;color:#17623f}
+#auth-view tr[data-result="Duplicate"] td:last-child{background:#fff1d1;color:#775007}
+#auth-view tr[data-result="Invalid email"] td:last-child{background:#ffe5db;color:#9b3214}
+#auth-view .sheet td:nth-child(3){padding:0}
+#auth-view .sheet input{background:transparent;width:100%;border:0;border-radius:0;box-shadow:none;padding:14px;font:inherit;color:#18291f;min-width:0}
+#auth-view .sheet input:hover{background:#fff7ed}
+#auth-view .sheet input:focus{outline:2px solid #c34212;outline-offset:-2px;background:#fff}
+.sample-actions{display:flex;justify-content:space-between;padding:16px 0}
+.sample-actions button{color:#242921;background:none;border:0;font-weight:600;padding:10px 0;text-decoration:underline;text-underline-offset:4px}
+#auth-view button:hover{filter:brightness(.89)}
+@media(max-width:760px){#auth-view .story-main>p{max-width:100%;font-size:16px}.paper{width:23%;top:103px;right:0}#auth-view h1{font-size:8.4vw;max-width:77%}#auth-view .sheet input{padding:12px 3px}#auth-view .sheet :is(td,th):first-child{width:10%}#auth-view .sheet :is(td,th):last-child{width:27%}.sample-actions button{font-size:13px}}
