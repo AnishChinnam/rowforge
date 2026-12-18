@@ -1,7 +1,8 @@
 """Explicitly archive a completed export to a private S3 bucket."""
 
+import argparse
+import hashlib
 from pathlib import Path
-import argparse, hashlib
 
 
 def archive(client, path, bucket):
