@@ -1,6 +1,6 @@
 import pytest
 
-from scripts.archive import archive
+from rowforge.archive import archive
 
 
 def test_export(tmp_path):
