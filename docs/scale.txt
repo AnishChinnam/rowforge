@@ -1,0 +1,30 @@
+[
+  {
+    "workers": 1,
+    "seconds": 5.946,
+    "rows_per_second": 168189,
+    "sha256": "0e7f1f848162ab052c770db268077c30f8f8ef54d6d0a3aefcc57566573f81a9"
+  },
+  {
+    "workers": 2,
+    "seconds": 3.675,
+    "rows_per_second": 272127,
+    "sha256": "0e7f1f848162ab052c770db268077c30f8f8ef54d6d0a3aefcc57566573f81a9"
+  }
+]
+         2001997 function calls in 1.492 seconds
+
+   Ordered by: internal time
+   List reduced from 68 to 8 due to restriction <8>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.768    0.768    1.470    1.470 processing.py:26(process)
+   200004    0.159    0.000    0.280    0.000 processing.py:17(safe_cell)
+   100002    0.120    0.000    0.120    0.000 {method 'writerow' of '_csv.writer' objects}
+   100000    0.081    0.000    0.081    0.000 {method 'fullmatch' of 're.Pattern' objects}
+   400011    0.081    0.000    0.081    0.000 {method 'startswith' of 'str' objects}
+   300003    0.067    0.000    0.067    0.000 {method 'get' of 'dict' objects}
+   300002    0.063    0.000    0.063    0.000 {method 'strip' of 'str' objects}
+   200004    0.041    0.000    0.041    0.000 {method 'lstrip' of 'str' objects}
+
+
