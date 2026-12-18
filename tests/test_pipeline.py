@@ -270,8 +270,10 @@ def test_empty_and_invalid_uploads(account):
 
 def test_heartbeat_extends_lease(app, account):
     upload(account, "name\na\nb\nc\nd\n")
-    job = claim(app.state.engine, app.state.settings, "slow-worker")
-    run_job(app.state.engine, app.state.settings, job, batch_delay=0.5)
+    # Only this test needs a lease shorter than the processing time.
+    settings = replace(app.state.settings, lease_seconds=1)
+    job = claim(app.state.engine, settings, "slow-worker")
+    run_job(app.state.engine, settings, job, batch_delay=0.5)
     with app.state.engine.connect() as conn:
         result = conn.execute(select(jobs).where(jobs.c.id == job["id"])).mappings().one()
     assert result["status"] == "completed"
