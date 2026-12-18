@@ -5,51 +5,37 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>RowForge · Data that’s ready for what’s next</title>
     <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/static/style.css" />
-    <script src="/static/app.js" defer></script>
-  </head>
+    <link rel="stylesheet" href="/static/style.css?v=9" />
+    <script src="/static/app.js?v=11" defer></script>
+  <link rel="stylesheet" href="/static/studio.css?v=11"></head>
   <body>
     <div id="auth-view" class="auth-layout">
-      <section class="auth-story">
-        <a class="brand" href="/"
-          ><span class="brand-mark">R<span>↗</span></span> RowForge</a
+      <section class="auth-story"><svg class="paper" viewBox="0 0 320 170" aria-hidden="true"><g style="--layer:0"><path d="M6 95l167 -37 140 36 -165 42Z" fill="#212520" stroke="#272a21" stroke-width="1.6"/></g><g style="--layer:1"><path d="M6 76l167 -37 140 36 -165 42Z" fill="#f8f7ef" stroke="#272a21" stroke-width="1.6"/></g><g style="--layer:2"><path d="M6 57l167 -37 140 36 -165 42Z" fill="#f8f7ef" stroke="#272a21" stroke-width="1.6"/></g><g style="--layer:3"><path d="M6 38l167 -37 140 36 -165 42Z" fill="#ef602d" stroke="#272a21" stroke-width="1.6"/></g><path d="M45 40l127 -28 103 26 -126 32Z M94 30l103 28 M143 18l103 28 M79 50l127 -29 M114 60l127 -30" fill="none" stroke="#552210" stroke-width="1.4"/></svg>
+        <div class="access"><button data-open="login">Sign in</button><button data-open="register">Get started</button></div><a class="brand" href="/"
+          ><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="#8efbe3" d="M1 3H31L25 10H1ZM1 13H23L17 20H1ZM1 23H15L9 30H1Z"/></svg> RowForge</a
         >
         <div class="story-main">
-          <span class="eyebrow">THE LAST MILE OF YOUR DATA</span>
-          <h1>Messy in.<br /><span>Ready out.</span></h1>
-          <p>
-            Turn a raw CSV into a clean dataset.<br />Every row accounted for.
-            Every job recoverable.
-          </p>
-          <div class="pipeline">
-            <span>UPLOAD</span><i>→</i><span>VALIDATE</span><i>→</i
-            ><span>DELIVER</span>
-          </div>
-          <div class="sample-card">
-            <div class="sample-top">
-              <span class="live-dot"></span> A clearer picture
-            </div>
-            <div class="sample-row">
-              <span>Accepted rows</span><strong>Ready to use</strong>
-            </div>
-            <div class="sample-row">
-              <span>Invalid rows</span><strong>Explained, not lost</strong>
-            </div>
-            <div class="sample-row">
-              <span>Interrupted job</span><strong>Picked up again</strong>
-            </div>
-          </div>
+          <h1>Clean up a CSV<br>before import.</h1>
+          <p>Try editing an email below. RowForge flags duplicates and invalid addresses as you type.</p>
+          <figure class="sheet">
+          <figcaption>contacts.csv <button type="button" id="preview-toggle" aria-pressed="false">Preview clean rows</button></figcaption>
+          <table><thead><tr><th>Row</th><th>Name</th><th>Email</th><th>City</th><th>Result</th></tr></thead><tbody>
+          <tr><td>1</td><td>Mia Chen</td><td>mia@example.org</td><td>Oakland</td><td>Valid</td></tr>
+          <tr><td>2</td><td>Lee Park</td><td>lee@</td><td>Austin</td><td>Invalid email</td></tr>
+          <tr><td>3</td><td>Mia Chen</td><td>mia@example.org</td><td>Oakland</td><td>Duplicate</td></tr>
+          <tr><td>4</td><td>Eli Singh</td><td>eli@example.org</td><td>Seattle</td><td>Valid</td></tr>
+          </tbody></table><div id="preview-count" role="status">Sample file · 4 rows, 2 ready to import</div>
+          </figure>
+<div class="sample-actions"><button id="restore">Reset example</button><button id="save-sample">Download clean CSV ↓</button></div>
         </div>
-        <p class="story-footer">
-          Built for careful work, even when things go wrong.
-        </p>
+        <p class="story-footer"></p>
       </section>
-      <main class="auth-panel">
+      <dialog id="account" aria-labelledby="auth-title"><button id="dismiss" aria-label="Close">×</button><main class="auth-panel">
         <div class="auth-box">
-          <span class="eyebrow muted">YOUR DATA WORKSPACE</span>
-          <h2 id="auth-title">Welcome to RowForge</h2>
+
+          <h2 id="auth-title">Create your workspace</h2>
           <p id="auth-description">
-            Create an account to start your first pipeline.
+            Start with a sample file or upload your own.
           </p>
           <div class="tabs">
             <button class="active" id="register-tab" type="button">
@@ -77,27 +63,25 @@
             /></label>
             <p id="auth-error" class="error" role="alert"></p>
             <button class="primary full" id="auth-submit">
-              Create workspace <span>↗</span>
+              Create workspace
             </button>
           </form>
           <div class="auth-note">
-            <span>◎</span>
+
             <p>
-              Your uploads and results belong to your account. Other users can’t
-              access them.
+              Files and results are private to your workspace.
             </p>
           </div>
           <p class="small muted">
-            Portfolio edition · Local or self-hosted<br />No email verification
-            or password recovery in this version.
+            This demo has no password reset. Use a unique test password.
           </p>
         </div>
-      </main>
+      </main></dialog>
     </div>
     <div id="workspace" class="workspace" hidden>
       <aside class="sidebar">
         <a class="brand" href="/"
-          ><span class="brand-mark">R<span>↗</span></span> RowForge</a
+          ><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="#8efbe3" d="M1 3H31L25 10H1ZM1 13H23L17 20H1ZM1 23H15L9 30H1Z"/></svg> RowForge</a
         ><span class="nav-caption">WORKSPACE</span
         ><button id="overview-nav" class="nav-item active">
           <span>▦</span> All jobs
@@ -124,9 +108,9 @@
         <main class="dashboard">
           <div class="page-heading">
             <div>
-              <span class="eyebrow muted">PIPELINE OVERVIEW</span>
-              <h1>Good data starts here<span class="orange">.</span></h1>
-              <p>Upload, validate, and move forward with confidence.</p>
+
+              <h1>Pipelines</h1>
+              <p>Inspect recent uploads and download your results.</p>
             </div>
             <button class="primary" id="new-job">＋ New pipeline</button>
           </div>
