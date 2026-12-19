@@ -22,7 +22,7 @@ def main():
     code = (SRC / "app.js").read_text()
     sample = code[code.index("const sampleRows ="):code.index("validateSample();\ndocument.querySelectorAll('[data-open]") + len('validateSample();')]
     (OUT / "app.js").write_text("const $ = id => document.getElementById(id);\n" + sample)
-    for name in ('studio.css', 'style.css', 'icon.svg', 'manrope.woff2', 'Manrope-LICENSE.txt'):
+    for name in ("cover.js", "display.ttf", "display-OFL.txt", 'studio.css', 'style.css', 'icon.svg', 'manrope.woff2', 'Manrope-LICENSE.txt'):
         copyfile(SRC / name, OUT / name)
     (OUT / '.nojekyll').touch()
 
