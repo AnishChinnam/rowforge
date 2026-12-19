@@ -14,10 +14,51 @@ const emails = sampleRows.map((row,index)=>{
   return field;
 });
 const markers=sampleRows.map((row,i)=>{
-  const mark=document.createElement("span");
+  const mark=document.createElement("button");
   document.querySelector(".row-map").append(mark);
   return mark;
 });
+// Each plate is one editable record. Keep its colour and caption in sync.
+const plates=Array.from(document.querySelectorAll('.paper .plate')).reverse();
+const sheetIntro=document.querySelector('.sheet-intro');
+function highlightRow(index){
+ plates.forEach((p,i)=>p.classList.toggle('raised',i===index));
+ sampleRows.forEach((r,i)=>r.classList.toggle('picked',i===index));
+}
+function editRow(index){
+ if(preview.getAttribute("aria-pressed")==="true")preview.click();
+ emails[index].focus({preventScroll:true});
+ emails[index].scrollIntoView({block:"center"});
+ emails[index].select();
+}
+sampleRows.forEach((row,i)=>{
+ const marker=markers[i];
+ marker.type="button";
+ marker.onclick=()=>editRow(i);
+ plates[i].onclick=()=>editRow(i);
+ for(const el of [row,marker,plates[i]]){
+   el.addEventListener("pointerenter",()=>highlightRow(i));
+   el.addEventListener("pointerleave",()=>highlightRow(emails.indexOf(document.activeElement)));
+   el.addEventListener("focusin",()=>highlightRow(i));
+   el.addEventListener("focusout",()=>highlightRow(-1));
+ }
+});
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+let pending=false;
+function spread(){
+ if(pending)return;
+ pending=true;
+ requestAnimationFrame(()=>{
+   pending=false;
+   const top=sheetIntro.getBoundingClientRect().top;
+   const progress=motion.matches?0:Math.min(1,Math.max(0,(100-top)/340));
+   plates.forEach((p,i)=>p.style.setProperty('--spread',((i-1.5)*progress*14)+'px'));
+ });
+}
+document.addEventListener('scroll',spread,{passive:true,capture:true});
+motion.addEventListener('change',spread);
+spread();
+
 function validateSample(){
  const seen=new Set();
  const clean=preview.getAttribute("aria-pressed")==="true";
@@ -28,6 +69,7 @@ function validateSample(){
   if(issue==="Valid"){seen.add(value);ready++}
   row.dataset.result=issue;
   markers[index].dataset.result=issue;
+  plates[index].dataset.result=issue;
   markers[index].textContent="0"+(index+1)+"  "+issue;
   row.lastElementChild.textContent=issue;
   field.readOnly=clean;
