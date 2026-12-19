@@ -7,7 +7,7 @@
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./style.css?v=9" />
     <script src="./app.js?v=13" defer></script>
-  <link rel="stylesheet" href="./studio.css?v=13"></head>
+  <link rel="stylesheet" href="./studio.css?v=14"><script type="module" src="./local-csv.js"></script></head>
   <body><script defer src="./cover.js"></script><project-cover></project-cover>
     <div id="auth-view" class="auth-layout">
       <section class="auth-story">
@@ -54,7 +54,7 @@
  </g></g></g></svg>
           <h1>Clean up a CSV<br>before import.</h1>
           <p>Pick a row to edit its email. Duplicates and invalid addresses are flagged as you type.</p>
-          </div><div class="sheet-demo"><div class="row-map" aria-hidden="true"></div>
+          <a class="own-csv" href="#file-tool">Clean your own CSV ↓</a></div><div class="sheet-demo"><div class="row-map" aria-hidden="true"></div>
           <figure class="sheet">
           <figcaption><span>contacts.csv</span> <button type="button" id="preview-toggle" aria-pressed="false">Preview clean rows</button></figcaption>
           <table><thead><tr><th>Row</th><th>Name</th><th>Email</th><th>City</th><th>Result</th></tr></thead><tbody>
@@ -66,7 +66,16 @@
           </figure>
 <div class="sample-actions"><button id="restore">Reset example</button><button id="save-sample">Download clean CSV ↓</button></div></div>
         </div>
-        <section class="checks-guide" aria-label="Validation guide">
+        <section id="file-tool" aria-labelledby="file-title">
+ <div><h2 id="file-title">Clean your own CSV</h2>
+ <p>Files stay in this tab. Choose an email column to keep the first valid address and remove repeats.</p>
+ <p>UTF-8 CSV · 5 MB · 50,000 rows · 200 columns · 250,000 cells. Formula-like values get a leading apostrophe for spreadsheet safety.</p></div>
+ <div class="file-fields"><label>Contact file<input type="file" accept=".csv,text/csv"></label>
+ <label>Email column<select disabled></select></label>
+ <output aria-live="polite"></output>
+ <div><button class="export-file" disabled>Download clean CSV ↓</button> <button class="clear-file">Clear file</button></div>
+ <div><small></small> <button class="reset-usage">Reset count</button></div></div></section>
+ <section class="checks-guide" aria-label="Validation guide">
 <h2>What makes a row ready?</h2>
 <div><h3>Check the address</h3><p>Try changing <code>lee@</code> to <code>lee@example.org</code>. Watch the second layer change as the address becomes valid.</p></div>
 <div><h3>Catch a duplicate</h3><p>The first valid address stays. Later matches are flagged, even when capitalization differs.</p></div>
