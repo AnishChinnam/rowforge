@@ -6,21 +6,22 @@
     <title>RowForge · Data that’s ready for what’s next</title>
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./style.css?v=9" />
-    <script src="./app.js?v=11" defer></script>
-  <link rel="stylesheet" href="./studio.css?v=11"></head>
+    <script src="./app.js?v=12" defer></script>
+  <link rel="stylesheet" href="./studio.css?v=12"></head>
   <body>
     <div id="auth-view" class="auth-layout">
-      <section class="auth-story"><svg class="paper" viewBox="0 0 320 170" aria-hidden="true"><g style="--layer:0"><path d="M6 95l167 -37 140 36 -165 42Z" fill="#212520" stroke="#272a21" stroke-width="1.6"/></g><g style="--layer:1"><path d="M6 76l167 -37 140 36 -165 42Z" fill="#f8f7ef" stroke="#272a21" stroke-width="1.6"/></g><g style="--layer:2"><path d="M6 57l167 -37 140 36 -165 42Z" fill="#f8f7ef" stroke="#272a21" stroke-width="1.6"/></g><g style="--layer:3"><path d="M6 38l167 -37 140 36 -165 42Z" fill="#ef602d" stroke="#272a21" stroke-width="1.6"/></g><path d="M45 40l127 -28 103 26 -126 32Z M94 30l103 28 M143 18l103 28 M79 50l127 -29 M114 60l127 -30" fill="none" stroke="#552210" stroke-width="1.4"/></svg>
+      <section class="auth-story">
         
     <div class="access"><a href="https://github.com/AnishChinnam/rowforge"
        style="color:#252925;line-height:40px">Source code</a></div><a class="brand" href="./"
           ><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="#8efbe3" d="M1 3H31L25 10H1ZM1 13H23L17 20H1ZM1 23H15L9 30H1Z"/></svg> RowForge</a
         >
-        <div class="story-main">
+        <div class="story-main"><div class="sheet-intro"><svg class="paper" viewBox="0 0 320 170" aria-hidden="true"><g style="--layer:0"><path d="M6 95l167 -37 140 36 -165 42Z" fill="#212520" stroke="#272a21" stroke-width="1.6"/></g><g style="--layer:1"><path d="M6 76l167 -37 140 36 -165 42Z" fill="#f8f7ef" stroke="#272a21" stroke-width="1.6"/></g><g style="--layer:2"><path d="M6 57l167 -37 140 36 -165 42Z" fill="#f8f7ef" stroke="#272a21" stroke-width="1.6"/></g><g style="--layer:3"><path d="M6 38l167 -37 140 36 -165 42Z" fill="#ef602d" stroke="#272a21" stroke-width="1.6"/></g><path d="M45 40l127 -28 103 26 -126 32Z M94 30l103 28 M143 18l103 28 M79 50l127 -29 M114 60l127 -30" fill="none" stroke="#552210" stroke-width="1.4"/></svg>
           <h1>Clean up a CSV<br>before import.</h1>
-          <p>Try editing an email below. RowForge flags duplicates and invalid addresses as you type.</p>
+          <p>Edit an email in the sample file. RowForge checks for duplicates and invalid addresses as you type.</p>
+          </div><div class="sheet-demo"><div class="row-map" aria-hidden="true"></div>
           <figure class="sheet">
-          <figcaption>contacts.csv <button type="button" id="preview-toggle" aria-pressed="false">Preview clean rows</button></figcaption>
+          <figcaption><span>contacts.csv</span> <button type="button" id="preview-toggle" aria-pressed="false">Preview clean rows</button></figcaption>
           <table><thead><tr><th>Row</th><th>Name</th><th>Email</th><th>City</th><th>Result</th></tr></thead><tbody>
           <tr><td>1</td><td>Mia Chen</td><td>mia@example.org</td><td>Oakland</td><td>Valid</td></tr>
           <tr><td>2</td><td>Lee Park</td><td>lee@</td><td>Austin</td><td>Invalid email</td></tr>
@@ -28,7 +29,7 @@
           <tr><td>4</td><td>Eli Singh</td><td>eli@example.org</td><td>Seattle</td><td>Valid</td></tr>
           </tbody></table><div id="preview-count" role="status">Sample file · 4 rows, 2 ready to import</div>
           </figure>
-<div class="sample-actions"><button id="restore">Reset example</button><button id="save-sample">Download clean CSV ↓</button></div>
+<div class="sample-actions"><button id="restore">Reset example</button><button id="save-sample">Download clean CSV ↓</button></div></div>
         </div>
         <p style="color:#404941">Interactive sample. Edits stay in your browser.</p>
       </section>

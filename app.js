@@ -13,6 +13,11 @@ const emails = sampleRows.map((row,index)=>{
   row.cells[2].replaceChildren(field);
   return field;
 });
+const markers=sampleRows.map((row,i)=>{
+  const mark=document.createElement("span");
+  document.querySelector(".row-map").append(mark);
+  return mark;
+});
 function validateSample(){
  const seen=new Set();
  const clean=preview.getAttribute("aria-pressed")==="true";
@@ -22,6 +27,8 @@ function validateSample(){
   const issue=!field.validity.valid || !/^[a-z0-9][^@\s]*@[^@\s]+\.[^@\s]+$/i.test(value)?"Invalid email":seen.has(value)?"Duplicate":"Valid";
   if(issue==="Valid"){seen.add(value);ready++}
   row.dataset.result=issue;
+  markers[index].dataset.result=issue;
+  markers[index].textContent="0"+(index+1)+"  "+issue;
   row.lastElementChild.textContent=issue;
   field.readOnly=clean;
   row.hidden=clean && issue!=="Valid";
