@@ -8,7 +8,7 @@
 button,.primary,.secondary{transition:background-color .16s,color .16s,filter .16s}
 }
 #auth-view h1{font-size:clamp(48px,5.2vw,78px);letter-spacing:-.06em}
-#auth-view .story-main>p{max-width:min(61%,510px);line-height:1.5}
+#auth-view .sheet-intro>p{max-width:min(61%,510px);line-height:1.5}
 #auth-view .sheet{margin:32px 0 0}
 #auth-view .sheet tbody td:last-child{background:#eaf6eb;color:#17623f}
 #auth-view tr[data-result="Duplicate"] td:last-child{background:#fff1d1;color:#775007}
@@ -20,4 +20,60 @@ button,.primary,.secondary{transition:background-color .16s,color .16s,filter .1
 .sample-actions{display:flex;justify-content:space-between;padding:16px 0}
 .sample-actions button{color:#242921;background:none;border:0;font-weight:600;padding:10px 0;text-decoration:underline;text-underline-offset:4px}
 #auth-view button:hover{filter:brightness(.89)}
-@media(max-width:760px){#auth-view .story-main>p{max-width:100%;font-size:16px}.paper{width:23%;top:103px;right:0}#auth-view h1{font-size:8.4vw;max-width:77%}#auth-view .sheet input{padding:12px 3px}#auth-view .sheet :is(td,th):first-child{width:10%}#auth-view .sheet :is(td,th):last-child{width:27%}.sample-actions button{font-size:13px}}
+@media(max-width:760px){#auth-view .sheet-intro>p{max-width:100%;font-size:16px}.paper{width:23%;top:103px;right:0}#auth-view h1{font-size:8.4vw;max-width:77%}#auth-view .sheet input{padding:12px 3px}#auth-view .sheet :is(td,th):first-child{width:10%}#auth-view .sheet :is(td,th):last-child{width:27%}.sample-actions button{font-size:13px}}
+
+/* Column proofs mirror the validation state of the four sample records. */
+#auth-view .story-main{position:relative;padding:42px 0}
+#auth-view .story-main h1{font-size:clamp(54px,5vw,80px);letter-spacing:-.065em;line-height:1.01}
+#auth-view .sheet-intro>p{font-size:17px;max-width:465px;margin-top:18px}
+#auth-view .row-map{display:flex;gap:5px;margin-top:34px}
+#auth-view .row-map span{flex:1;border-top:5px solid #288252;padding:9px 0;font:13px/1.2 ui-monospace,monospace;white-space:pre;color:#245b3b}
+#auth-view .row-map [data-result="Invalid email"]{border-color:#e54915;color:#9f350d}
+#auth-view .row-map [data-result=Duplicate]{border-color:#cb9428;color:#774a03}
+#auth-view .sheet{margin-top:9px;border-radius:7px}
+#auth-view .sheet figcaption{padding:14px 18px}
+#auth-view .sheet figcaption span{color:white;font:600 15px ui-monospace,monospace}
+#auth-view .sheet tbody td:nth-child(3){background:#fffaf2}
+#auth-view .sheet input{text-decoration:underline dotted #ab744e;text-underline-offset:5px}
+#auth-view .sheet input:focus{text-decoration:none}
+#auth-view .sheet td:last-child{font-weight:650}
+#auth-view #preview-toggle{border-radius:4px}
+@media(min-width:1000px){
+ #auth-view .auth-story{max-width:1390px;width:92%}
+ #auth-view .story-main{display:grid;grid-template-columns:34% minmax(0,1fr);column-gap:5%;padding-top:clamp(60px,7vw,118px)}
+ #auth-view .story-main h1{max-width:none;align-self:start;font-size:clamp(44px,4vw,64px)}
+ #auth-view .sheet-intro>p{max-width:370px}
+ #auth-view .row-map{margin-top:0}
+ #auth-view .sheet{align-self:start}
+
+ #auth-view .sheet :is(td,th){padding:17px 8px;font-size:14px}
+ #auth-view .sheet td:nth-child(3){padding:0}
+ #auth-view .sheet input{padding:17px 6px}
+ #auth-view .sheet :is(td,th):first-child{width:7%}
+ #auth-view .sheet :is(td,th):nth-child(3){width:32%}
+ #auth-view .paper{position:static;width:74%;order:1;margin:22px 0 0;justify-self:start}
+ #auth-view .sheet-intro{display:flex;flex-direction:column}
+}
+@media(max-width:999px){#auth-view .sheet-intro>p{max-width:65%}#auth-view .paper{top:36px;right:1%}}
+@media(max-width:700px){
+ #auth-view .story-main{padding:28px 0}
+ #auth-view .story-main h1{font-size:clamp(30px,7.7vw,48px)}
+ #auth-view .sheet-intro>p{font-size:15px;max-width:none}
+ #auth-view .row-map{display:none}
+ #auth-view .sheet figcaption{padding:10px}
+ #auth-view .sheet figcaption span{font-size:12px}
+}
+#auth-view .sheet-intro>p{color:#515851;text-shadow:none;line-height:1.5}
+#auth-view .sheet-demo{min-width:0}
+@media(min-width:701px){
+ #auth-view .story-main .sheet table{table-layout:fixed;width:100%}
+ #auth-view .story-main .sheet tr>:first-child{width:8%}
+ #auth-view .story-main .sheet tr>:nth-child(2){width:18%}
+ #auth-view .story-main .sheet tr>:nth-child(3){width:34%}
+ #auth-view .story-main .sheet tr>:nth-child(4){width:18%}
+ #auth-view .story-main .sheet tr>:last-child{width:22%}
+}
+@media(min-width:701px) and (max-width:1130px){
+ #auth-view .sheet :is(td,th),#auth-view .sheet tbody td:last-child{font-size:12px;padding:13px 5px}
+ #auth-view .row-map span{font-size:11px}
+}
