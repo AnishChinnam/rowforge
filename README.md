@@ -1,5 +1,7 @@
 # RowForge
 
+[Clean a real CSV in the browser](docs/public-tool.md)
+
 [Million-row benchmark](docs/scale.md) · [Watch the demo](docs/demo.gif)
 
 <details>
