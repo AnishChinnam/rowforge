@@ -157,4 +157,4 @@ See [docs/VALIDATION.md](docs/VALIDATION.md) for the actual local checks and ser
 
 Drop a local CSV and click **Review rows** to open AG Grid Community. Edits update validation and the export. Sorting and filtering affect only the preview. The editor loads on demand.
 
-The opening scene uses GSAP ScrollTrigger with native scrolling. Rebuild the checked-in browser bundles from the repository root with `npm ci && npm run build:effects`. Source files live in `effects/`. [Library notices](rowforge/static/frontend-notices.txt)
+The opening scene uses GSAP ScrollTrigger and Lenis for wheel input over the cover. Touch gestures and downstream tools keep native scrolling. Reduced motion skips the entrance effects. Rebuild the checked-in browser bundles from the repository root with `npm ci && npm run build:effects`. Source files live in `effects/`. [Library notices](rowforge/static/frontend-notices.txt)
