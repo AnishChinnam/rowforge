@@ -152,3 +152,9 @@ Portfolio software, developed with AI assistance. No email verification, passwor
 GitHub Actions runs Python 3.11/3.12/3.13 checks, real PostgreSQL/Redis integration tests, and a complete Docker Compose smoke test with two workers. [Verified passing run](https://github.com/AnishChinnam/rowforge/actions/runs/40411211056). This is a source repository, not a publicly hosted application.
 
 See [docs/VALIDATION.md](docs/VALIDATION.md) for the actual local checks and service-testing limitations.
+
+## Interactive interface
+
+Drop a local CSV and click **Review rows** to open AG Grid Community. Edits update validation and the export. Sorting and filtering affect only the preview. The editor loads on demand.
+
+The opening scene uses GSAP ScrollTrigger with native scrolling. Rebuild the checked-in browser bundles from the repository root with `npm ci && npm run build:effects`. Source files live in `effects/`. [Library notices](rowforge/static/frontend-notices.txt)

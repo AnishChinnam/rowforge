@@ -1,0 +1,14 @@
+{
+  "name": "rowforge-interface",
+  "private": true,
+  "dependencies": {
+    "ag-grid-community": "^37.0.0",
+    "gsap": "^3.15.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "scripts": {
+    "build:effects": "esbuild effects/entrance.js effects/grid.js --bundle --minify --format=esm --target=es2022 --legal-comments=inline --outdir=rowforge/static && node effects/extract-font.mjs"
+  }
+}

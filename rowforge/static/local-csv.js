@@ -61,7 +61,31 @@ if(typeof document!=="undefined"){
   const file=panel.querySelector('input'),column=panel.querySelector('select');
   const summary=panel.querySelector('output'),save=panel.querySelector('.export-file');
   const activity=panel.querySelector('small'),key="rowforge.downloads.v1";
-  let rows,result,revision=0;
+  let rows,result,revision=0,grid;
+  const inspect=panel.querySelector('.inspect-file'),wrap=panel.querySelector('.editor-wrap');
+  inspect.onclick=async()=>{
+    if(grid){wrap.hidden=!wrap.hidden;inspect.textContent=wrap.hidden?'Review rows':'Hide rows';return}
+    const id=revision;
+    inspect.disabled=true;
+    try{
+      const css=new Promise((resolve,reject)=>{
+        if(document.getElementById('grid-theme')?.sheet)return resolve();
+        const link=document.createElement('link');
+        link.rel='stylesheet';link.id='grid-theme';link.href=new URL('grid.css',import.meta.url);
+        link.onload=resolve;link.onerror=()=>{link.remove();reject()};
+        document.head.append(link);
+      });
+      const [{mount}]=await Promise.all([import('./grid.js'),css]);
+      if(id!==revision)return;
+      wrap.hidden=false;
+      grid=mount(panel.querySelector('#record-grid'),rows,()=>Number(column.value),update);
+      inspect.textContent='Hide rows';
+      wrap.scrollIntoView({block:'nearest'});
+    }catch{
+      wrap.hidden=true;
+      summary.textContent='Preview unavailable. You can still download validated rows.';
+    }finally{if(id===revision)inspect.disabled=false}
+  };
   function count(increment=0){
     try{
       const n=Number(localStorage.getItem(key)||0)+increment;
@@ -71,6 +95,7 @@ if(typeof document!=="undefined"){
   }
   count();
   function reset(){
+    grid?.destroy();grid=null;wrap.hidden=true;inspect.disabled=true;inspect.textContent='Review rows';
     revision++;rows=result=null;column.replaceChildren();
     save.disabled=column.disabled=true;summary.textContent="";
   }
@@ -80,6 +105,14 @@ if(typeof document!=="undefined"){
     summary.textContent=n+" ready · "+result.invalid+" invalid · "+result.duplicate+" duplicates";
     save.disabled=!n;
   }
+  const drop=panel.querySelector('.drop-csv');
+  drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
+  drop.ondragleave=()=>drop.classList.remove('over');
+  drop.ondrop=e=>{
+    e.preventDefault();drop.classList.remove('over');
+    if(e.dataTransfer.files.length!==1){summary.textContent='Drop one contact file at a time.';return}
+    file.files=e.dataTransfer.files;file.dispatchEvent(new Event('change'));
+  };
   file.onchange=async()=>{
     reset();
     const id=revision,f=file.files[0];
@@ -91,13 +124,13 @@ if(typeof document!=="undefined"){
       rows=parseCSV(new TextDecoder("utf-8",{fatal:true}).decode(buffer));
       rows[0].forEach((v,i)=>column.add(new Option((i+1)+". "+v.slice(0,60),String(i))));
       column.selectedIndex=Math.max(0,rows[0].findIndex(v=>/^e[-_ ]?mail([_ ]?address)?$/i.test(v.trim())));
-      column.disabled=false;
+      column.disabled=inspect.disabled=false;
       update();
     }catch(e){
       if(id===revision)summary.textContent=e instanceof TypeError?"Save the CSV as UTF-8 and try again.":e.message;
     }
   };
-  column.onchange=update;
+  column.onchange=()=>{update();grid?.refresh()};
   save.onclick=()=>{
     if(!result||result.valid.length<2)return;
     const link=document.createElement("a");
