@@ -7,7 +7,7 @@
     <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/static/style.css?v=9" />
     <script src="/static/app.js?v=13" defer></script>
-  <link rel="stylesheet" href="/static/studio.css?v=14"><script type="module" src="/static/local-csv.js"></script></head>
+  <link rel="stylesheet" href="/static/studio.css?v=15"><script type="module" src="/static/local-csv.js?v=2"></script></head>
   <body><script defer src="/static/cover.js"></script><project-cover></project-cover>
     <div id="auth-view" class="auth-layout">
       <section class="auth-story">
@@ -68,11 +68,15 @@
  <div><h2 id="file-title">Clean your own CSV</h2>
  <p>Files stay in this tab. Choose an email column to keep the first valid address and remove repeats.</p>
  <p>UTF-8 CSV · 5 MB · 50,000 rows · 200 columns · 250,000 cells. Formula-like values get a leading apostrophe for spreadsheet safety.</p></div>
- <div class="file-fields"><label>Contact file<input type="file" accept=".csv,text/csv"></label>
+ <div class="file-fields"><label class="drop-csv">Choose a file or drop a CSV here<input type="file" accept=".csv,text/csv"></label>
  <label>Email column<select disabled></select></label>
  <output aria-live="polite"></output>
- <div><button class="export-file" disabled>Download clean CSV ↓</button> <button class="clear-file">Clear file</button></div>
- <div><small></small> <button class="reset-usage">Reset count</button></div></div></section>
+ <div><button class="export-file" disabled>Download clean CSV ↓</button> <button class="inspect-file" disabled>Review rows</button><button class="clear-file">Clear file</button></div>
+ <div><small></small> <button class="reset-usage">Reset count</button></div></div>
+ <div class="editor-wrap" hidden>
+ <h3>Review records</h3>
+ <p>Double-click a cell to edit, or select it and press Enter. Sorting and filters only change the preview. The download keeps all ready rows in file order.</p>
+ <div class="ag-theme-quartz" id="record-grid"></div></div></section>
  <section class="checks-guide" aria-label="Validation guide">
 <h2>What makes a row ready?</h2>
 <div><h3>Check the address</h3><p>Try changing <code>lee@</code> to <code>lee@example.org</code>. Watch the second layer change as the address becomes valid.</p></div>
