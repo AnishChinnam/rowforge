@@ -113,11 +113,25 @@ body:has(#auth-view[hidden]) project-cover{display:none}
 #auth-view #file-tool{display:grid;grid-template-columns:1fr 1fr;gap:6%;padding:36px;background:#222924;color:white;border-radius:8px;scroll-margin-top:32px}
 #file-tool h2{font:650 clamp(28px,3vw,50px)/1.08 Manrope,sans-serif;color:#fff;letter-spacing:-.045em;margin:0}
 #file-tool p{font:15px/1.6 Manrope,sans-serif;color:#d6dbd4}
-#file-tool .file-fields,#file-tool label{display:grid;gap:10px;color:#fff;min-width:0}
-#file-tool :is(input,select){min-width:0;width:100%;background:#fbfaf6;color:#252925;border-radius:4px;padding:12px}
-#file-tool button{color:white;background:transparent;text-decoration:underline;border:none;padding:10px 6px;cursor:pointer}
-#file-tool button.export-file{background:#ff7a3f;color:#191b19;font-weight:700;padding:12px;text-decoration:none;border-radius:4px}
-#file-tool button:disabled{opacity:.5;cursor:default}
-#file-tool small{color:#ccd6ca}
-#file-tool output{color:#fecc96;font-weight:600}
+#file-tool .file-fields,#file-tool .file-fields label{display:grid;gap:10px;color:#fff;min-width:0}
+#file-tool .file-fields :is(input,select){min-width:0;width:100%;background:#fbfaf6;color:#252925;border-radius:4px;padding:12px}
+#file-tool .file-fields button{color:white;background:transparent;text-decoration:underline;border:none;padding:10px 6px;cursor:pointer}
+#file-tool .file-fields button.export-file{background:#ff7a3f;color:#191b19;font-weight:700;padding:12px;text-decoration:none;border-radius:4px}
+#file-tool .file-fields button:disabled{opacity:.5;cursor:default}
+#file-tool .file-fields small{color:#ccd6ca}
+#file-tool .file-fields output{color:#fecc96;font-weight:600}
 @media(max-width:760px){#auth-view #file-tool{grid-template-columns:minmax(0,1fr);padding:22px 18px;gap:16px}}
+#file-tool .editor-wrap{grid-column:1/-1;min-width:0;margin-top:32px}
+#auth-view #file-tool{row-gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#file-tool .editor-wrap h3{font-size:24px;letter-spacing:-.035em;margin:0;color:#ffead8}
+#record-grid{height:clamp(235px,40vh,470px);width:100%;--ag-font-family:Manrope,system-ui,sans-serif;--ag-active-color:#c84518;--ag-header-background-color:#edece5;--ag-row-hover-color:#fff3e7;--ag-wrapper-border-radius:6px}
+#record-grid .ag-cell.invalid{color:#9b3214;background:#ffe5db}
+#record-grid .ag-cell.duplicate{color:#775007;background:#fff1d1}
+#record-grid .ag-cell.valid{color:#165539;background:#eaf6eb}
+#file-tool #record-grid input{padding:0 6px;height:100%;font:inherit}
+@media(max-width:760px){#auth-view #file-tool{grid-template-columns:minmax(0,1fr)}}
+#file-tool .drop-csv{border:1px dashed #9fa99f;padding:14px;border-radius:7px}
+#file-tool .drop-csv.over{border-color:#ff8245;background:#743619}
+#file-tool .file-fields .inspect-file{border:1px solid #aab5ac;border-radius:4px;text-decoration:none;padding:11px}
+#file-tool .file-fields .inspect-file:disabled{display:none}
+#file-tool .file-fields>div{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
