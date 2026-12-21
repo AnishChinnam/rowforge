@@ -25,7 +25,7 @@
     @media(max-width:820px){.foot{flex-direction:column;gap:14px}.foot p{text-align:center}}
     @media(max-width:450px){.shortcut{font-size:13px}.foot button{gap:9px;padding:13px 15px;font-size:14px}.actions{gap:16px}}
     @media(max-width:359px){.actions{gap:10px}.foot button{font-size:13px;padding:10px 11px}.shortcut{font-size:12px}}
-    .beam{background:linear-gradient(108deg,transparent 26%,#fff3da0a 40%,#fff9df52 50%,#fff8e00a 58%,transparent 72%);mix-blend-mode:screen;transform:translateX(-120%);z-index:3}
+    .beam{background:linear-gradient(108deg,transparent 26%,#fff3da0a 40%,#fff9df52 50%,#fff8e00a 58%,transparent 72%);transform:translateX(-120%);z-index:3}
     .foot{position:absolute;inset:auto 5% max(5%,env(safe-area-inset-bottom)) 5%;display:flex;align-items:center;justify-content:space-between;gap:18px;z-index:4}
     .foot p{margin:0;text-align:left;font:450 clamp(16px,1.45vw,23px)/1.35 system-ui,sans-serif;max-width:32ch;text-wrap:balance}
     button{background:#201e17;color:#fc682b;border:none;border-radius:60px;cursor:pointer;display:inline-flex;align-items:center;gap:24px;padding:16px 23px;font:600 15px/1.2 system-ui,sans-serif;white-space:nowrap}
@@ -34,7 +34,7 @@
     .frame:after{content:"";position:absolute;inset:60% 0 0;background:linear-gradient(transparent,#fc682b 99%);pointer-events:none}
     @media(max-width:650px){.foot{flex-direction:column;gap:20px;bottom:6%}.foot p{text-align:center}.title{top:18%}button{padding:14px 20px}}
     @media(prefers-reduced-motion:no-preference){
-      .beam{animation:cross 2.6s .55s cubic-bezier(.32,.1,.32,1) both}
+      .beam{animation:cross 1.85s .3s cubic-bezier(.32,.1,.32,1) both}
       .title{animation:rise 1.1s cubic-bezier(.19,.82,.26,1) backwards}
       .foot{animation:rise .85s .22s cubic-bezier(.19,.82,.26,1) backwards}
       button span{transition:transform .3s}
@@ -43,7 +43,7 @@
       @keyframes rise{from{opacity:0;transform:translateY(30px)}}
       @supports(animation-timeline:view()){
         .frame{animation:drift linear both;animation-timeline:view();animation-range:exit 0% exit 100%}
-        @keyframes drift{to{transform:translateY(14%) scale(1.085)}}
+        @keyframes drift{to{transform:translateY(7%)}}
       }
     }
     
@@ -76,11 +76,7 @@
    import(new URL("entrance.js",base).href).then(({mount})=>{
      if(this.isConnected)this.release=mount(this);
    }).catch(()=>{ /* The static cover and native jump remain usable offline. */ });
-   this.addEventListener('pointerenter',()=>{
-     const beam=root.querySelector('.beam');
-     const anim=beam.getAnimations()[0];
-     if(anim?.playState==='finished')anim.play();
-   });
+
    root.querySelector('.title').innerHTML="Row<span>Forge</span>";
    const source=document.querySelector('.paper');
    if(!source)return;
@@ -93,10 +89,16 @@
    plates.forEach((g,i)=>g.style.color=['#2d2922','#ffb13a','#ff834d','#fff4cc'][i]);
    root.querySelector('.art').append(stack);
    const spread=n=>plates.forEach((g,i)=>g.style.setProperty('--y',((1.5-i)*n)+'px'));
+   let pending=0, next=0;
+   const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+   const queue=n=>{
+     next=n;
+     if(!pending)pending=requestAnimationFrame(()=>{pending=0;spread(next)});
+   };
    this.addEventListener('pointermove',e=>{
-     if(e.pointerType!=='touch'&&!matchMedia('(prefers-reduced-motion:reduce)').matches)spread(24*e.clientX/innerWidth);
+     if(e.pointerType==='mouse'&&!reduced.matches)queue(24*e.clientX/innerWidth);
    });
-   this.addEventListener('pointerleave',()=>spread(0));
+   this.addEventListener('pointerleave',()=>queue(0));
   }
   disconnectedCallback(){this.release?.()}
  });
