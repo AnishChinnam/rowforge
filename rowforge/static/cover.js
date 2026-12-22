@@ -56,8 +56,48 @@
     @media(prefers-reduced-motion:no-preference){.art .plate{transition:transform .45s cubic-bezier(.18,.7,.23,1)}}
     @media(max-width:750px){.title{top:12%;font-size:min(25vw,14svh);line-height:.83}.title span{display:block}.art{top:calc(12% + min(28vw,17svh));width:min(99vw,68svh);left:50%;transform:translateX(-50%);margin:0}}
     
-   `);root.adoptedStyleSheets=[sheet];root.innerHTML=`<section aria-label="RowForge"><div class="frame"><div class="title">RowForge</div><div class="art"></div></div>
-   <div class="beam"></div><div class="foot"><p>Clean a CSV, fix invalid addresses and preview the rows ready to import.</p><div class="actions"><button type="button">Try the editor <span aria-hidden="true">↓</span></button><a class="shortcut" href="#file-tool">Use your CSV ↗</a></div></div></section>`;
+
+    .mast,.facts{position:absolute;left:5%;right:5%;display:flex;align-items:center;justify-content:space-between;z-index:5;font:500 clamp(13px,1.05vw,17px)/1.2 system-ui,sans-serif;letter-spacing:-.018em}
+    .mast{top:max(1.6%,env(safe-area-inset-top))}
+    .mast span,.mast a{display:inline-flex;align-items:center;gap:10px}
+    .mast a{color:inherit;text-decoration:none;min-height:42px}
+    .mast svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+    .mast a svg{width:17px;height:17px}
+    .facts{bottom:max(3%,env(safe-area-inset-bottom));padding-top:clamp(12px,2svh,24px);border-top:1px solid color-mix(in srgb,currentColor 32%,transparent)}
+    .facts span{display:inline-flex;gap:10px;align-items:center}
+    .facts svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+    .foot{bottom:12%;gap:20px}
+    .foot p{font:500 clamp(22px,2.5vw,50px)/1.09 system-ui,sans-serif;letter-spacing:-.045em;max-width:26ch;text-wrap:balance}
+    .foot button{border-radius:9px;position:relative;overflow:hidden;padding:17px 23px}
+    .foot button:before{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 20%,#fff7,transparent 75%);transform:translateX(-110%)}
+    .foot .shortcut{font-size:15px}
+    :is(a,button):focus-visible{outline:3px solid #241907;outline-offset:5px}
+    section:after{content:"";position:absolute;inset:49% 0 0;background:linear-gradient(transparent,#fc692c 84%);pointer-events:none}
+    @media(prefers-reduced-motion:no-preference){
+      .mast{animation:rise .65s ease-out backwards}
+      .facts span{animation:rise .7s .38s cubic-bezier(.2,.75,.2,1) backwards}
+      .facts span:nth-child(2){animation-delay:.48s}
+      .facts span:nth-child(3){animation-delay:.58s}
+      .foot button:hover:before,.foot button:focus-visible:before{transform:translateX(110%);transition:transform .62s}
+      .mast a svg{transition:transform .2s}
+      .mast a:hover svg{transform:translate(2px,-2px)}
+    }
+    @media(max-width:820px){
+      .mast{top:max(6px,env(safe-area-inset-top));font-size:13px}
+      .mast svg{width:21px}
+      .foot{bottom:13%;gap:15px}
+      .foot p{font-size:clamp(20px,5.6vw,27px);max-width:27ch}
+      .facts{font-size:clamp(11px,3.1vw,14px);gap:10px;text-align:center;align-items:start}
+      .facts span{flex:1;flex-direction:column;gap:5px;text-wrap:balance}
+      .facts svg{width:16px;height:16px}
+      .foot button{padding:14px 15px;font-size:14px}
+      .foot .shortcut{font-size:13px}
+    }
+    @media(max-height:700px) and (max-width:820px){.facts svg{display:none}.facts{padding-top:9px}.foot p{font-size:18px}.foot{gap:10px}}
+    @media(max-height:570px){.facts{display:none}.foot{bottom:5%}.mast{top:0}.foot p{font-size:18px}}
+    @media(max-width:360px){.foot button{padding:13px 10px;font-size:13px}.actions{gap:10px}}
+@media(min-width:751px){.art{width:min(65vw,80svh);top:17%}.title{top:7%}}section:after{inset:70% 0 0;background:linear-gradient(transparent,#fc692c 68%)} `);root.adoptedStyleSheets=[sheet];root.innerHTML=`<section aria-label="RowForge"><div class="frame"><div class="title" role="heading" aria-level="1">RowForge</div><div class="art"></div></div>
+   <div class="mast"><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5"/></svg>CSV processing</span><a href="https://github.com/AnishChinnam/rowforge" target="_blank" rel="noopener">Source code<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div><div class="beam"></div><div class="foot"><p>Catch bad rows before they reach your database.</p><div class="actions"><button type="button">Try the editor <span aria-hidden="true">↓</span></button><a class="shortcut" href="#file-tool">Use your CSV ↗</a></div></div><div class="facts"><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 9h18M9 9v11m-6-6h18"/></svg>1M rows tested</span><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h7v14H3zm11 0h7v14h-7z"/></svg>2 local workers</span><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5a8 8 0 1 1-.1 0M9 2h6m-3 3V2m0 11 4-4"/></svg>3.68 seconds</span></div></section>`;
    const button=root.querySelector('button');
    const go=()=>{
     const target=document.querySelector(this.getAttribute('target')||'.auth-story');
