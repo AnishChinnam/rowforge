@@ -423,3 +423,39 @@ def test_schema_and_storage(account, tmp_path, monkeypatch):
     client = Mock()
     mirror(tmp_path, dict(id="job", user_id="owner", lease_token="test"), client)
     assert client.upload_file.call_count == 2
+
+
+def test_disk_index_matches_memory(tmp_path):
+    src = tmp_path / "items.csv"
+    src.write_text("name,price\nPear,3\nPear,3\nApple,1\nPear,4\n")
+    rules = dict(trim=True, dedupe=True, required=["name"], numeric=["price"], email=[])
+
+    def run(limit):
+        return process(src, tmp_path / str(limit), rules, limit, 1, lambda counts: None)
+
+    a, b = run(20), run(10000000)
+    assert a == b and a["duplicates"] == 1 and a["accepted"] == 3
+    for name in ["cleaned.csv", "errors.csv"]:
+        assert (tmp_path / "20" / name).read_bytes() == (tmp_path / "10000000" / name).read_bytes()
+
+
+def test_retention_is_opt_in_and_preserves_queued(app, account):
+    from rowforge.storage import expire
+
+    upload(account)
+    finished = finish(app)
+    queued = upload(account, key="still-queued").json()
+    with app.state.engine.begin() as db:
+        db.execute(update(jobs).values(finished_at=time.time() - 86400 * 40))
+    args = (app.state.engine, app.state.settings, 30)
+    assert expire(*args) == 1
+    assert account.get("/api/jobs/" + finished["id"]).status_code == 200
+    assert expire(*args, apply=True) == 1
+    assert account.get("/api/jobs/" + finished["id"]).status_code == 404
+    assert account.get("/api/jobs/" + queued["id"]).status_code == 200
+
+
+def test_quota(app, account, monkeypatch):
+    monkeypatch.setattr(type(app.state.settings), "quota_bytes", property(lambda self: 55))
+    assert upload(account).status_code in (200, 201, 202)
+    assert upload(account, key="new-key").status_code == 413
