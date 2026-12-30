@@ -4,6 +4,7 @@ import cProfile
 import hashlib
 import json
 import pstats
+import sys
 import tempfile
 import time
 from concurrent.futures import ProcessPoolExecutor
@@ -20,7 +21,7 @@ def clean(path):
 
 def main():
     with tempfile.TemporaryDirectory() as tmp:
-        paths = [Path(tmp) / f"s{i}.csv" for i in range(10)]
+        paths = [Path(tmp) / f"s{i}.csv" for i in range(100 if "--10m" in sys.argv else 10)]
         for i, p in enumerate(paths):
             with p.open("w") as f:
                 f.write("id,email\n")
@@ -40,13 +41,16 @@ def main():
             runs.append(
                 dict(
                     workers=workers,
+                    rows=len(paths) * 100000,
                     seconds=round(elapsed, 3),
-                    rows_per_second=round(1e6 / elapsed),
+                    rows_per_second=round(len(paths) * 100000 / elapsed),
                     sha256=digest.hexdigest(),
                 )
             )
         assert runs[0]["sha256"] == runs[1]["sha256"]
         print(json.dumps(runs, indent=2))
+        if "--10m" in sys.argv:
+            return
         profile = cProfile.Profile()
         profile.runcall(clean, paths[0])
         pstats.Stats(profile).strip_dirs().sort_stats("tottime").print_stats(8)

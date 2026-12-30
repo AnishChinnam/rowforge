@@ -1,5 +1,12 @@
 # RowForge
 
+[Watch the short walkthrough](docs/walkthrough.mp4)
+
+```mermaid
+flowchart LR
+    Upload --> Quota --> Queue --> Workers --> Output
+```
+
 [Clean a real CSV in the browser](docs/public-tool.md)
 
 [Million-row benchmark](docs/scale.md) · [Watch the demo](docs/demo.gif)
@@ -147,7 +154,7 @@ Mutations after authentication require the `X-CSRF-Token` returned at login or `
 
 ## Scope
 
-Portfolio software, developed with AI assistance. No email verification, password reset, SSO, per-user storage quotas, automatic file retention, schema migration framework, cloud object storage, or multi-region coordination. Auth throttling is modest DB-backed per-IP/email accounting, not a replacement for edge-level abuse prevention. The 20-active-job limit is serialized per account across uploads and retries. Inactive/orphaned attempt files after a hard kill may require operator cleanup. Do not present it as a production service handling customer data.
+Portfolio software, developed with AI assistance. No email verification, password reset, SSO, schema migration framework or multi-region coordination. Auth throttling is modest DB-backed per-IP/email accounting, not a replacement for edge-level abuse prevention. The 20-active-job limit is serialized per account across uploads and retries. Inactive/orphaned attempt files after a hard kill may require operator cleanup. Do not present it as a production service handling customer data.
 
 GitHub Actions runs Python 3.11/3.12/3.13 checks, real PostgreSQL/Redis integration tests, and a complete Docker Compose smoke test with two workers. [Verified passing run](https://github.com/AnishChinnam/rowforge/actions/runs/40411211056). This is a source repository, not a publicly hosted application.
 
@@ -158,3 +165,11 @@ See [docs/VALIDATION.md](docs/VALIDATION.md) for the actual local checks and ser
 Drop a local CSV and click **Review rows** to open AG Grid Community. Edits update validation and the export. Sorting and filtering affect only the preview. The editor loads on demand.
 
 The opening scene uses finite Web Animations and native scrolling with no continuous JavaScript render loop. Reduced motion skips the entrance effects. Rebuild the checked-in browser bundles from the repository root with `npm ci && npm run build:effects`. Source files live in `effects/`. [Library notices](rowforge/static/frontend-notices.txt)
+
+### Scale and lifecycle
+
+Run `python scripts/scale.py --10m` to reproduce the [10 million row benchmark](docs/scale-10m.json). One worker took 52.748 s and two took 26.740 s on 100 independent 100,000-row shards. Output hashes matched. This measures processing and excludes input generation, network and database scheduling.
+
+GET /api/jobs/{job_id}/schema suggests types from the first 100 records without changing the file. ROWFORGE_QUOTA_BYTES caps stored input bytes per user. ROWFORGE_UPLOAD_BYTES and ROWFORGE_ROWS control individual limits. Above 200,000 configured rows the dedupe index spills to a temporary SQLite database.
+
+With boto3 installed, ROWFORGE_ARCHIVE_BUCKET enables S3 copies of worker outputs using attempt-specific prefixes. Use a private bucket with a lifecycle rule for stale attempts. Local storage is still required. Schedule `python -m rowforge.storage 30` to count completed jobs older than 30 days. Adding --apply removes those jobs, history and their local input and result files. Configure backups first. No retention command is enabled by default.

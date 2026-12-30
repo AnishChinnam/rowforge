@@ -27,14 +27,28 @@ def process(source, directory, rules, max_rows, batch_size, checkpoint):
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
     counts = dict(processed=0, accepted=0, rejected=0, duplicates=0, progress_bytes=0)
+    import json
+    import sqlite3
+    from contextlib import closing
+
     seen = set()
+    disk = rules["dedupe"] and max_rows > 200000
+
+    def duplicate(row):
+        if disk:
+            return index.execute("insert or ignore into seen values (?)", (json.dumps(row),)).rowcount == 0
+        return tuple(row) in seen
+
     try:
         with (
+            closing(sqlite3.connect("")) as index,
             open(source, "r", encoding="utf-8-sig", newline="") as src,
             open(directory / "cleaned.csv", "w", encoding="utf-8", newline="") as out,
             open(directory / "errors.csv", "w", encoding="utf-8", newline="") as err,
         ):
             reader = csv.reader(src, strict=True)
+            if disk:
+                index.execute("create table seen (v text primary key) without rowid")
             header = next(reader, None)
             if not header:
                 raise InvalidCSV("The CSV is empty. Include a header row.")
@@ -49,7 +63,9 @@ def process(source, directory, rules, max_rows, batch_size, checkpoint):
                 raise InvalidCSV("Missing mapping columns: " + ", ".join(sorted(missing)))
             header = [mapping.get(column, column) for column in header]
             if len(header) != len(set(header)):
-                raise InvalidCSV("Mapping creates duplicate destination columns. Rename both columns explicitly.")
+                raise InvalidCSV(
+                    "Mapping creates duplicate destination columns. Rename both columns explicitly."
+                )
             requested = set(rules["required"] + rules["email"] + rules["numeric"])
             if requested - set(header):
                 raise InvalidCSV("Missing rule columns: " + ", ".join(sorted(requested - set(header))))
@@ -84,10 +100,10 @@ def process(source, directory, rules, max_rows, batch_size, checkpoint):
                 if problems:
                     counts["rejected"] += 1
                     errors.writerow([reader.line_num, "; ".join(problems)] + [safe_cell(v) for v in row])
-                elif rules["dedupe"] and tuple(row) in seen:
+                elif rules["dedupe"] and duplicate(row):
                     counts["duplicates"] += 1
                 else:
-                    if rules["dedupe"]:
+                    if rules["dedupe"] and not disk:
                         seen.add(tuple(row))
                     counts["accepted"] += 1
                     writer.writerow([safe_cell(v) for v in row])

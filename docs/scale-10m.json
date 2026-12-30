@@ -1,0 +1,16 @@
+[
+  {
+    "workers": 1,
+    "rows": 10000000,
+    "seconds": 52.748,
+    "rows_per_second": 189582,
+    "sha256": "eaf56579d04a11b0ad6e686c07b7f2dc2d07d0270900250252152ccf3bd776ea"
+  },
+  {
+    "workers": 2,
+    "rows": 10000000,
+    "seconds": 26.74,
+    "rows_per_second": 373978,
+    "sha256": "eaf56579d04a11b0ad6e686c07b7f2dc2d07d0270900250252152ccf3bd776ea"
+  }
+]

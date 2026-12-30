@@ -125,6 +125,9 @@ def run_job(engine, settings, job, batch_delay=0):
         counts = process(
             job["input_path"], directory, job["rules"], settings.max_rows, settings.batch_size, checkpoint
         )
+        from .storage import mirror
+
+        mirror(directory, job)
         # Files are closed before publication. Only the current unexpired owner can publish paths.
         now = time.time()
         with engine.begin() as conn:

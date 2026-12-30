@@ -10,6 +10,7 @@ class Settings:
     redis_url: str = ""
     secure_cookies: bool = False
     max_upload: int = 10 * 1024 * 1024
+    quota_bytes: int = 256 * 1024 * 1024
     max_rows: int = 200_000
     lease_seconds: float = 15.0
     max_attempts: int = 3
@@ -18,6 +19,9 @@ class Settings:
     @classmethod
     def from_env(cls):
         return cls(
+            max_rows=int(os.getenv("ROWFORGE_ROWS", 200000)),
+            max_upload=int(os.getenv("ROWFORGE_UPLOAD_BYTES", 10485760)),
+            quota_bytes=int(os.getenv("ROWFORGE_QUOTA_BYTES", 268435456)),
             database_url=os.getenv("DATABASE_URL", "sqlite:///data/rowforge.db"),
             data_dir=Path(os.getenv("DATA_DIR", "data")),
             redis_url=os.getenv("REDIS_URL", ""),

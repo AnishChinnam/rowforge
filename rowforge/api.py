@@ -267,6 +267,15 @@ def create_app(settings=None):
         if count >= 20:
             raise HTTPException(429, "You already have 20 active jobs. Wait or cancel one.")
 
+    @app.get("/api/jobs/{job_id}/schema")
+    def inferred_schema(job_id: str, user=Depends(identity)):
+        from .storage import schema
+
+        try:
+            return schema(owned(job_id, user)["input_path"])
+        except (UnicodeError, csv.Error):
+            raise HTTPException(422, "Cannot read CSV")
+
     @app.get("/api/jobs/{job_id}")
     def detail(job_id: str, user=Depends(identity)):
         row = owned(job_id, user)
@@ -322,7 +331,7 @@ def create_app(settings=None):
                 while chunk := file.file.read(64 * 1024):
                     total += len(chunk)
                     if total > settings.max_upload:
-                        raise HTTPException(413, "File exceeds the 10 MiB upload limit.")
+                        raise HTTPException(413, "File exceeds the upload limit.")
                     hasher.update(chunk)
                     stream.write(chunk)
             if not total:
@@ -349,6 +358,14 @@ def create_app(settings=None):
             def save():
                 with engine.begin() as conn:
                     reserve_capacity(conn, user["user_id"], key)
+                    used = (
+                        conn.scalar(
+                            select(func.sum(jobs.c.input_bytes)).where(jobs.c.user_id == user["user_id"])
+                        )
+                        or 0
+                    )
+                    if used + total > settings.quota_bytes:
+                        raise HTTPException(413, "Account input storage quota exceeded.")
                     conn.execute(
                         jobs.insert().values(
                             id=job_id,
