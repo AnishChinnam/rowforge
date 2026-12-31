@@ -50,7 +50,7 @@ jobs:
           python-version: '3.13'
       - run: pip install -r requirements.lock
       - run: pip install -e . --no-deps
-      - run: pytest tests/test_services.py -q
+      - run: pytest tests/test_services.py tests/test_workflow.py -q
       - run: python scripts/verify_recovery.py
   compose:
     runs-on: ubuntu-latest

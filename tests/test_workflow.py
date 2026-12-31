@@ -27,8 +27,6 @@ def test_graph(account, app):
 
 def test_stream_wakes_waiter():
     import os
-    import time
-    from concurrent.futures import ThreadPoolExecutor
 
     import pytest
 
@@ -39,10 +37,10 @@ def test_stream_wakes_waiter():
         pytest.skip("requires test Redis")
     waiter = Wakeup(url)
     sender = Wakeup(url)
+    waiter.cursor = sender.client.xadd("rowforge:events", {"kind": "previous"})
+    sender.notify("settled")
     sender.client.delete("rowforge:wakeup")
-    with ThreadPoolExecutor() as pool:
-        wait = pool.submit(waiter.wait, 3)
-        time.sleep(0.15)
-        sender.notify("settled")
-        wait.result(timeout=2)
-        assert waiter.cursor != "$"
+    latest = sender.client.xrevrange("rowforge:events", count=1)[0]
+    waiter.wait(0.1)
+    assert waiter.cursor == latest[0]
+    assert latest[1][b"kind"] == b"settled"

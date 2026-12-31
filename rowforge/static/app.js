@@ -232,13 +232,13 @@ function mappingRules() {
   }
   return mapping;
 }
-async function submitFile(file, rules, key) {
+async function submitFile(file, rules, key, parents = []) {
   const body = new FormData();
   body.append("file", file);
   body.append("rules", JSON.stringify(rules));
   return api("/api/jobs", {
     method: "POST",
-    headers: { "Idempotency-Key": key, "X-Depends-On": Array.from($("parents").selectedOptions,o=>o.value).join(",") },
+    headers: { "Idempotency-Key": key, "X-Depends-On": parents.join(",") },
     body,
   });
 }
@@ -264,6 +264,7 @@ $("upload-form").onsubmit = async (event) => {
         dedupe: $("dedupe").checked,
       },
       state.uploadKey,
+      Array.from($("parents").selectedOptions, option => option.value),
     );
     $("upload-dialog").close();
     toast("Pipeline queued. We’ll keep you updated.");
