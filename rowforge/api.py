@@ -17,7 +17,7 @@ from sqlalchemy import delete, func, select, text, update
 from sqlalchemy.exc import IntegrityError
 
 from .config import Settings
-from .db import auth_limits, connect, events, jobs, record, sessions, users
+from .db import auth_limits, connect, edges, events, jobs, record, sessions, users
 from .queue import Wakeup
 from .security import digest, hash_password, verify_password
 
@@ -235,7 +235,23 @@ def create_app(settings=None):
                 .mappings()
                 .all()
             )
-        return [public_job(row) for row in rows]
+            parents = {}
+            for child, parent in conn.execute(
+                select(edges).where(edges.c.child.in_([r["id"] for r in rows]))
+            ):
+                parents.setdefault(child, []).append(parent)
+        return [dict(public_job(row), depends_on=parents.get(row["id"], [])) for row in rows]
+
+    @app.get("/api/dead-letters")
+    def failed_jobs(user=Depends(identity)):
+        with engine.connect() as conn:
+            rows = conn.execute(
+                select(jobs)
+                .where(jobs.c.user_id == user["user_id"], jobs.c.status == "failed")
+                .order_by(jobs.c.updated_at.desc())
+                .limit(100)
+            ).mappings()
+            return [public_job(row) for row in rows]
 
     def owned(job_id, user):
         with engine.connect() as conn:
@@ -319,12 +335,22 @@ def create_app(settings=None):
         key = request.headers.get("idempotency-key", "")
         if not 1 <= len(key) <= 100:
             raise HTTPException(422, "Provide an Idempotency-Key header (1–100 characters).")
+        started_ns = time.time_ns()
+        parents = sorted(
+            set(x.strip() for x in request.headers.get("X-Depends-On", "").split(",") if x.strip())
+        )
+        if len(parents) > 16 or any(len(x) != 36 for x in parents):
+            raise HTTPException(422, "Choose up to 16 preceding jobs.")
+        for parent in parents:
+            owned(parent, user)
         job_id = str(uuid.uuid4())
         directory = settings.data_dir.resolve() / "inputs"
         directory.mkdir(parents=True, exist_ok=True)
         path = directory / f"{job_id}.csv"
         total = 0
         hasher = hashlib.sha256(json.dumps(parsed, sort_keys=True).encode())
+        if parents:
+            hasher.update(b"\x00dependencies:" + json.dumps(parents).encode())
         # Starlette spools the multipart file; bounded reads avoid copying it all into memory.
         try:
             with open(path, "wb") as stream:
@@ -388,6 +414,8 @@ def create_app(settings=None):
                             progress_bytes=0,
                         )
                     )
+                    for parent in parents:
+                        conn.execute(edges.insert().values(child=job_id, parent=parent))
                     record(conn, job_id, "queued", "Upload saved. Waiting for an available worker.")
 
             try:
@@ -411,6 +439,9 @@ def create_app(settings=None):
                         409, "That idempotency key was used for a different file or rule set."
                     )
                 return public_job(existing)
+            from .telemetry import emit
+
+            emit("csv.queued", started_ns, True, job_id.replace("-", ""))
             wakeup.notify()
             return detail(job_id, user)
         except Exception:

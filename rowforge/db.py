@@ -108,3 +108,12 @@ def connect(settings):
 
 def record(conn, job_id, kind, message):
     conn.execute(events.insert().values(job_id=job_id, kind=kind, message=message, created_at=time.time()))
+
+
+# Edges only point to already committed jobs and cannot be changed after upload.
+edges = Table(
+    "job_edges",
+    metadata,
+    Column("child", ForeignKey("jobs.id"), primary_key=True),
+    Column("parent", ForeignKey("jobs.id"), primary_key=True),
+)

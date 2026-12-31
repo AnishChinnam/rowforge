@@ -6,7 +6,7 @@
     <title>RowForge · Data that’s ready for what’s next</title>
     <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/static/style.css?v=9" />
-    <script src="/static/app.js?v=13" defer></script>
+    <script src="/static/app.js?v=14" defer></script>
   <link rel="stylesheet" href="/static/studio.css?v=15"><script type="module" src="/static/local-csv.js?v=2"></script></head>
   <body><script defer src="/static/cover.js"></script><project-cover></project-cover>
     <div id="auth-view" class="auth-layout">
@@ -214,6 +214,7 @@
                 </select>
               </div>
             </div>
+            <details id="workflow"><summary>Workflow dependencies</summary><div id="graph"></div></details>
             <div class="table-scroll">
               <table>
                 <thead>
@@ -273,6 +274,8 @@
     </div>
     <dialog id="upload-dialog">
       <form id="upload-form">
+        <label>Run after these imports finish (optional)
+        <select multiple id="parents" style="width:100%;padding:8px;font:inherit"></select></label>
         <div class="dialog-head">
           <div>
             <span class="eyebrow muted">A FRESH START</span>

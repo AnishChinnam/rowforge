@@ -6,7 +6,7 @@ import uuid
 
 from sqlalchemy import and_, or_, select, update
 
-from .db import jobs, record
+from .db import edges, jobs, record
 from .processing import InvalidCSV, LostLease, process
 from .queue import Wakeup
 
@@ -20,7 +20,36 @@ def claim(engine, settings, worker_id):
         and_(jobs.c.status == "queued", jobs.c.available_at <= now),
         and_(jobs.c.status == "running", jobs.c.lease_until < now),
     )
+    parent = jobs.alias("prerequisite")
+
+    def waiting(status):
+        return (
+            select(edges.c.parent)
+            .join(parent, edges.c.parent == parent.c.id)
+            .where(edges.c.child == jobs.c.id, status)
+            .correlate(jobs)
+            .exists()
+        )
+
+    eligible = and_(eligible, ~waiting(parent.c.status != "completed"))
     with engine.begin() as conn:
+        blocked = waiting(parent.c.status.in_(["failed", "cancelled"]))
+        for child in (
+            conn.execute(select(jobs.c.id).where(jobs.c.status == "queued", blocked).limit(100))
+            .scalars()
+            .all()
+        ):
+            if conn.execute(
+                update(jobs)
+                .where(jobs.c.id == child, jobs.c.status == "queued", blocked)
+                .values(
+                    status="failed",
+                    error="Prerequisite failed or cancelled. Retry upstream first.",
+                    updated_at=now,
+                    finished_at=now,
+                )
+            ).rowcount:
+                record(conn, child, "dead-letter", "Upstream failure stopped execution.")
         exhausted = (
             conn.execute(select(jobs.c.id).where(eligible, jobs.c.attempts >= settings.max_attempts))
             .scalars()
@@ -113,6 +142,7 @@ def run_job(engine, settings, job, batch_delay=0):
 
     thread = threading.Thread(target=heartbeat, daemon=True)
     thread.start()
+    started_ns = time.time_ns()
     published = False
     try:
 
@@ -189,6 +219,9 @@ def run_job(engine, settings, job, batch_delay=0):
         if not deterministic:
             log.exception("Job processing error")
     finally:
+        from .telemetry import emit
+
+        emit("csv.attempt", started_ns, published, job["id"].replace("-", ""))
         stop.set()
         thread.join(timeout=2)
         if not published:
@@ -205,6 +238,7 @@ def work(engine, settings, stop=None, batch_delay=0, worker_id=None):
             job = claim(engine, settings, worker_id)
             if job:
                 run_job(engine, settings, job, batch_delay)
+                wakeup.notify("settled")
             else:
                 wakeup.wait()
         except Exception:

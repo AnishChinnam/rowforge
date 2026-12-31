@@ -173,3 +173,13 @@ Run `python scripts/scale.py --10m` to reproduce the [10 million row benchmark](
 GET /api/jobs/{job_id}/schema suggests types from the first 100 records without changing the file. ROWFORGE_QUOTA_BYTES caps stored input bytes per user. ROWFORGE_UPLOAD_BYTES and ROWFORGE_ROWS control individual limits. Above 200,000 configured rows the dedupe index spills to a temporary SQLite database.
 
 With boto3 installed, ROWFORGE_ARCHIVE_BUCKET enables S3 copies of worker outputs using attempt-specific prefixes. Use a private bucket with a lifecycle rule for stale attempts. Local storage is still required. Schedule `python -m rowforge.storage 30` to count completed jobs older than 30 days. Adding --apply removes those jobs, history and their local input and result files. Configure backups first. No retention command is enabled by default.
+
+### Dependency workflows and recovery
+
+In the authenticated app, upload a CSV and select up to 16 existing jobs as prerequisites. The workflow view updates as jobs finish. Each step processes its own CSV. Dependencies control execution order, without copying earlier outputs. The static sample editor runs entirely in the browser and has no worker queue.
+
+API clients can send a comma-separated X-Depends-On list on POST /api/jobs. Dependencies form part of the idempotency fingerprint. Only existing jobs in the same account can be selected. Edges are immutable, so a new job cannot introduce a cycle. Workers claim a child only after every parent completes. A failed or cancelled prerequisite moves blocked children into the failed state during polling. GET /api/dead-letters lists the latest 100 failed jobs for the account. Retry the parent first, then requeue the child with POST /api/jobs/{id}/retry. Failed jobs stay in the jobs table with their audit trail.
+
+REDIS_URL enables a bounded Redis Stream (rowforge:events) for upload and worker notifications. Idle workers block on XREAD and poll SQL after a timeout. Redis events can be lost or duplicated. SQL leases and conditional publication remain authoritative. Start multiple workers with `python -m rowforge worker` using shared storage and a shared database.
+
+Set PULSE_TRACES_URL to the private PulseCheck /v1/traces endpoint and PULSE_INGEST_KEY in both the API and workers to correlate queue and processing spans by job ID. No CSV fields or filenames are exported. The in-process export queue is best effort.

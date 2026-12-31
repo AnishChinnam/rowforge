@@ -160,6 +160,16 @@ async function refresh() {
   state.busy = true;
   try {
     state.jobs = await api("/api/jobs");
+    const names=new Map(state.jobs.map(j=>[j.id,j.filename]));
+    const steps=state.jobs.filter(j=>j.depends_on?.length);
+    $("workflow").hidden=!steps.length;
+    $("graph").replaceChildren(...steps.map(j=>{
+      const line=document.createElement("button");
+      line.className="secondary";
+      line.textContent=j.depends_on.map(id=>names.get(id)||id.slice(0,8)).join(" + ")+" → "+j.filename+" · "+j.status;
+      line.onclick=()=>openDetail(j.id);
+      return line;
+    }));
     render();
     $("page-error").hidden = true;
     if (state.active && $("detail-dialog").open) await loadDetail();
@@ -173,6 +183,9 @@ async function refresh() {
 function newPipeline() {
   state.uploadKey = crypto.randomUUID();
   $("upload-form").reset();
+  $("parents").replaceChildren(...state.jobs.map(j=>new Option(j.filename+" · "+j.status,j.id)));
+  $("parents").parentElement.hidden=!state.jobs.length;
+  $("parents").onchange=()=>state.uploadKey=crypto.randomUUID();
   $("file-label").textContent = "Choose a CSV file";
   $("upload-error").textContent = "";
   $("upload-dialog").showModal();
@@ -225,7 +238,7 @@ async function submitFile(file, rules, key) {
   body.append("rules", JSON.stringify(rules));
   return api("/api/jobs", {
     method: "POST",
-    headers: { "Idempotency-Key": key },
+    headers: { "Idempotency-Key": key, "X-Depends-On": Array.from($("parents").selectedOptions,o=>o.value).join(",") },
     body,
   });
 }
