@@ -96,7 +96,11 @@
     @media(max-height:700px) and (max-width:820px){.facts svg{display:none}.facts{padding-top:9px}.foot p{font-size:18px}.foot{gap:10px}}
     @media(max-height:570px){.facts{display:none}.foot{bottom:5%}.mast{top:0}.foot p{font-size:18px}}
     @media(max-width:360px){.foot button{padding:13px 10px;font-size:13px}.actions{gap:10px}}
-@media(min-width:751px){.art{width:min(65vw,80svh);top:17%}.title{top:7%}}section:after{inset:70% 0 0;background:linear-gradient(transparent,#fc692c 68%)} `);root.adoptedStyleSheets=[sheet];root.innerHTML=`<section aria-label="RowForge"><div class="frame"><div class="title" role="heading" aria-level="1">RowForge</div><div class="art"></div></div>
+@media(min-width:751px){.art{width:min(65vw,80svh);top:17%}.title{top:7%}}section:after{inset:70% 0 0;background:linear-gradient(transparent,#fc692c 68%)} @media(prefers-reduced-motion:no-preference){
+    .actions button{transition:translate 140ms ease-out,scale 160ms ease-out,background-color 160ms}
+    .actions button:active{scale:.97;transition-duration:100ms}
+   }
+   `);root.adoptedStyleSheets=[sheet];root.innerHTML=`<section aria-label="RowForge"><div class="frame"><div class="title" role="heading" aria-level="1">RowForge</div><div class="art"></div></div>
    <div class="mast"><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5"/></svg>CSV processing</span><a href="https://github.com/AnishChinnam/rowforge" target="_blank" rel="noopener">Source code<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div><div class="beam"></div><div class="foot"><p>Catch bad rows before they reach your database.</p><div class="actions"><button type="button">Try the editor <span aria-hidden="true">↓</span></button><a class="shortcut" href="#file-tool">Use your CSV ↗</a></div></div><div class="facts"><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 9h18M9 9v11m-6-6h18"/></svg>1M rows tested</span><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h7v14H3zm11 0h7v14h-7z"/></svg>2 local workers</span><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5a8 8 0 1 1-.1 0M9 2h6m-3 3V2m0 11 4-4"/></svg>3.68 seconds</span></div></section>`;
    const button=root.querySelector('button');
    const go=()=>{
