@@ -100,7 +100,18 @@
     .actions button{transition:translate 140ms ease-out,scale 160ms ease-out,background-color 160ms}
     .actions button:active{scale:.97;transition-duration:100ms}
    }
-   `);root.adoptedStyleSheets=[sheet];root.innerHTML=`<section aria-label="RowForge"><div class="frame"><div class="title" role="heading" aria-level="1">RowForge</div><div class="art"></div></div>
+    @media(min-width:900px) and (min-aspect-ratio:6/5){
+      .title{inset:14% auto auto 4%;font-size:min(16vw,24svh);line-height:.82;text-align:left}
+      .title span{display:block}
+      .art{left:auto;right:0;top:9%;width:min(59vw,84svh);margin:0}
+      .foot p{max-width:22ch}
+    }
+    @media(prefers-reduced-motion:no-preference){
+      .beam{display:none}
+      .art svg{animation:deal 1.2s cubic-bezier(.19,.84,.22,1) backwards}
+      @keyframes deal{from{translate:48% 6%;rotate:21deg}to{translate:0;rotate:0deg}}
+    }
+`);root.adoptedStyleSheets=[sheet];root.innerHTML=`<section aria-label="RowForge"><div class="frame"><div class="title" role="heading" aria-level="1">RowForge</div><div class="art"></div></div>
    <div class="mast"><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5"/></svg>CSV processing</span><a href="https://github.com/AnishChinnam/rowforge" target="_blank" rel="noopener">Source code<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div><div class="beam"></div><div class="foot"><p>Catch bad rows before they reach your database.</p><div class="actions"><button type="button">Try the editor <span aria-hidden="true">↓</span></button><a class="shortcut" href="#file-tool">Use your CSV ↗</a></div></div><div class="facts"><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 9h18M9 9v11m-6-6h18"/></svg>1M rows tested</span><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h7v14H3zm11 0h7v14h-7z"/></svg>2 local workers</span><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5a8 8 0 1 1-.1 0M9 2h6m-3 3V2m0 11 4-4"/></svg>3.68 seconds</span></div></section>`;
    const button=root.querySelector('button');
    const go=()=>{
