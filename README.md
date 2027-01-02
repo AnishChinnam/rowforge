@@ -8,6 +8,10 @@
 
 [Watch the hosted Compose run](https://github.com/AnishChinnam/rowforge/actions/workflows/recovery.yml). Open a run, select replay and expand the interruption step. GitHub hosts PostgreSQL, Redis, the API and workers only for the run. The workflow destroys its disposable volumes afterward.
 
+[Verified Compose run](https://github.com/AnishChinnam/rowforge/actions/runs/53238047729) · [Driver](scripts/compose_recovery.py)
+
+The hosted run last reported 16,500 rows before SIGKILL. Two workers competed for the expired lease. Attempt two finished with **200,000 rows, 0 missing IDs, 0 duplicates**. Recovery took **16.941 s** from the end of the kill command to observed completion, including worker startup and a 15-second lease policy. ID validation ran afterward. The local SQLite experiment below uses a two-second lease and a different machine and input. These timings cannot isolate database performance.
+
 [200,000-row recovery run](docs/recovery-200k.json) · [Script](scripts/verify_recovery.py)
 
 Run `RECOVERY_ROWS=200000 python -m scripts.verify_recovery`. At the default row limit, the last poll showed 750 processed rows before SIGKILL. Two contenders recovered the job on attempt two in **4.485 s**, including lease expiry. Comparing IDs with the full input range found **0 missing and 0 duplicate IDs**. This was a single local SQLite test. A 500,000-row request exceeded the default upload limit.
