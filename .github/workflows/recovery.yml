@@ -1,0 +1,29 @@
+name: Recovery demo
+on:
+  workflow_dispatch:
+  push:
+    paths: ['scripts/compose_recovery.py', '.github/workflows/recovery.yml']
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      COMPOSE_PROJECT_NAME: recoverydemo
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -r requirements.lock
+      - name: Start isolated PostgreSQL, Redis, API and one worker
+        run: |
+          docker compose up --build -d
+          curl --fail --retry 20 --retry-all-errors --retry-delay 2 http://127.0.0.1:8082/health
+      - name: Interrupt one worker and verify two contenders recover every ID
+        run: python scripts/compose_recovery.py
+      - if: always()
+        run: docker compose down --volumes
