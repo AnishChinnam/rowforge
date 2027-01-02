@@ -4,6 +4,20 @@
 
 [Try the CSV editor](https://anishchinnam.github.io/rowforge/) · [Walkthrough](docs/walkthrough.mp4) · [10M-row benchmark](docs/scale-10m.json) · [Architecture](docs/ARCHITECTURE.md)
 
+## Recovery and throughput
+
+[200,000-row recovery run](docs/recovery-200k.json) · [Script](scripts/verify_recovery.py)
+
+Run `RECOVERY_ROWS=200000 python -m scripts.verify_recovery`. At the default row limit, the last poll showed 750 processed rows before SIGKILL. Two contenders recovered the job on attempt two in **4.485 s**, including lease expiry. Comparing IDs with the full input range found **0 missing and 0 duplicate IDs**. This was a single local SQLite test. A 500,000-row request exceeded the default upload limit.
+
+Separate [10-million-row local benchmark](docs/scale-10m.json), with identical output hashes.
+
+```text
+Workers   Rows per second
+1         ███████████████████                    189,582
+2         █████████████████████████████████████  373,978
+```
+
 ```mermaid
 flowchart LR
     Upload --> Key{Account + key}

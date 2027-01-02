@@ -20,7 +20,7 @@ from rowforge.api import create_app
 from rowforge.config import Settings
 
 
-def wait_until(fn, timeout=30):
+def wait_until(fn, timeout=120):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         value = fn()
@@ -62,7 +62,7 @@ def main():
                     json={"email": "recovery@example.com", "password": "recovery-test-only"},
                 )
                 client.headers["X-CSRF-Token"] = response.json()["csrf"]
-                rows = 50_000
+                rows = int(os.environ.get("RECOVERY_ROWS", "50000"))
                 output = io.StringIO()
                 writer = csv.writer(output)
                 writer.writerow(["id", "email", "amount"])
@@ -101,7 +101,10 @@ def main():
                 data = client.get(f"/api/jobs/{job_id}/download/cleaned").text
                 parsed = list(csv.reader(io.StringIO(data)))
                 assert len(parsed) == rows + 1
-                assert len({row[0] for row in parsed[1:]}) == rows
+                ids = {int(row[0]) for row in parsed[1:]}
+                missing = len(set(range(rows)) - ids)
+                duplicates = len(parsed) - 1 - len(ids)
+                assert missing == duplicates == 0
                 report = {
                     "scenario": "SIGKILL mid-file; two replacement workers",
                     "database": "sqlite",
@@ -110,7 +113,8 @@ def main():
                     "rows_before_kill": before["processed"],
                     "attempts": completed["attempts"],
                     "output_rows": len(parsed) - 1,
-                    "duplicate_output_ids": 0,
+                    "lost_rows": missing,
+                    "duplicate_output_ids": duplicates,
                     "recovery_seconds": round(elapsed, 3),
                     "includes_lease_wait": True,
                     "verified_at_unix": time.time(),
