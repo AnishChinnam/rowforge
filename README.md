@@ -1,36 +1,27 @@
 # RowForge
 
-[Watch the short walkthrough](docs/walkthrough.mp4)
-
-```mermaid
-flowchart LR
-    Upload --> Quota --> Queue --> Workers --> Output
-```
-
-[Clean a real CSV in the browser](docs/public-tool.md)
-
-[Million-row benchmark](docs/scale.md) · [Watch the demo](docs/demo.gif)
-
-<details>
-<summary>Architecture and recorded walkthrough</summary>
-
-```mermaid
-flowchart LR
-CSV --> API --> SQL[(SQL leases)]
-API --> Redis --> Workers
-SQL --> Workers --> Validation --> Exports
-Exports -. Optional archive .-> S3
-```
-
-![Sample workflow](docs/demo.gif)
-
-</details>
-
-**[Try the CSV editor](https://anishchinnam.github.io/rowforge/)**
-
-Correct a sample email, inspect excluded rows and download the cleaned CSV. The demo runs in your browser without an account. Build the static preview with `python3 scripts/build_demo.py` and serve `site/`.
-
 [![Tests](https://github.com/AnishChinnam/rowforge/actions/workflows/tests.yml/badge.svg)](https://github.com/AnishChinnam/rowforge/actions/workflows/tests.yml)
+
+[Try the CSV editor](https://anishchinnam.github.io/rowforge/) · [Walkthrough](docs/walkthrough.mp4) · [10M-row benchmark](docs/scale-10m.json) · [Architecture](docs/ARCHITECTURE.md)
+
+```mermaid
+flowchart LR
+    Upload --> Key{Account + key}
+    Key -->|same request| Existing[Return existing job]
+    Key -->|different payload| Conflict[HTTP 409]
+    Key -->|new| SQL[(SQL job)]
+    SQL -. wake-up hint .-> Redis
+    SQL --> Lease[Worker claims lease]
+    Lease -->|worker killed| Expiry[Lease expires]
+    Expiry -->|restart from row one| SQL
+    Lease -->|current owner commits| Export[Download]
+```
+
+**Worker failure.** In the [SQLite recovery run](docs/recovery.json), the worker died after 500 rows. Two replacements competed for the job. Attempt 2 produced all 50,000 rows with zero duplicate IDs in 3.091 seconds, including the lease wait. [Reproduce the test](scripts/verify_recovery.py).
+
+**Duplicate upload.** The [idempotency tests](tests/test_pipeline.py) check that replaying the same request returns the original job ID and that changing the content under the same key returns HTTP 409.
+
+[Browser tool](docs/public-tool.md) · [Million-row benchmark](docs/scale.md)
 
 **A private CSV processing workspace with durable jobs, recoverable workers, and downloadable validation reports.**
 
@@ -183,3 +174,9 @@ API clients can send a comma-separated X-Depends-On list on POST /api/jobs. Depe
 REDIS_URL enables a bounded Redis Stream (rowforge:events) for upload and worker notifications. Idle workers block on XREAD and poll SQL after a timeout. Redis events can be lost or duplicated. SQL leases and conditional publication remain authoritative. Start multiple workers with `python -m rowforge worker` using shared storage and a shared database.
 
 Set PULSE_TRACES_URL to the private PulseCheck /v1/traces endpoint and PULSE_INGEST_KEY in both the API and workers to correlate queue and processing spans by job ID. No CSV fields or filenames are exported. The in-process export queue is best effort.
+
+## Ask about a cleaned CSV
+
+In the authenticated API docs, try GET `/api/jobs/{job_id}/analysis` with `question=average amount by region` on a completed job. The response includes the SQL, column mapping, row count, grouped values, observation counts, magnitude bars and a link to the source CSV.
+
+The parser supports count rows, count, total, sum, average, mean, minimum and maximum with an optional group. It compiles those phrases into a fixed read-only SQLite query over the selected columns. Empty numeric cells are excluded. Non-numeric values fail explicitly. Numeric calculations use floating point. Limits are 8 MiB, 100,000 records and 20 groups. No data goes to a model provider.

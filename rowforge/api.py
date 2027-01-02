@@ -16,6 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import delete, func, select, text, update
 from sqlalchemy.exc import IntegrityError
 
+from .analysis import analyze
 from .config import Settings
 from .db import auth_limits, connect, edges, events, jobs, record, sessions, users
 from .queue import Wakeup
@@ -500,6 +501,21 @@ def create_app(settings=None):
             record(conn, job_id, "retried", "Owner requested a fresh processing attempt.")
         wakeup.notify()
         return detail(job_id, user)
+
+    @app.get("/api/jobs/{job_id}/analysis")
+    def analysis(job_id: str, question: str, user=Depends(identity)):
+        row = owned(job_id, user)
+        if row["status"] != "completed":
+            raise HTTPException(409, "Analysis requires a completed job.")
+        if not row["result_path"] or not Path(row["result_path"]).is_file():
+            raise HTTPException(410, "Result file unavailable.")
+        if len(question) > 180:
+            raise HTTPException(422, "Question too long.")
+        try:
+            report = analyze(Path(row["result_path"]), question)
+        except (ValueError, csv.Error) as exc:
+            raise HTTPException(422, str(exc)) from exc
+        return {**report, "source": f"/api/jobs/{job_id}/download/cleaned"}
 
     @app.get("/api/jobs/{job_id}/preview/{kind}")
     def preview(job_id: str, kind: str, user=Depends(identity)):

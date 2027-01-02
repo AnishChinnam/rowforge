@@ -459,3 +459,22 @@ def test_quota(app, account, monkeypatch):
     monkeypatch.setattr(type(app.state.settings), "quota_bytes", property(lambda self: 55))
     assert upload(account).status_code in (200, 201, 202)
     assert upload(account, key="new-key").status_code == 413
+
+
+def test_analysis(app, account):
+    job = upload(account, "region,amount\nA,2\nA,4\nB,5\nB,\n").json()["id"]
+    url = f"/api/jobs/{job}/analysis"
+    params = {"question": "Average amount by region?"}
+    assert account.get(url, params=params).status_code == 409
+    finish(app)
+    result = account.get(url, params=params).json()
+    assert result["records_scanned"] == 4
+    assert [(r["label"], r["value"], r["observations"]) for r in result["results"]] == [
+        ("B", 5, 1), ("A", 3, 2)
+    ]
+    assert account.get(result["source"]).status_code == 200
+    for bad in ("sum region", "sum missing", "sum amount; DELETE FROM data"):
+        assert account.get(url, params={"question": bad}).status_code == 422
+    with TestClient(app) as other:
+        other.post("/api/auth/register", json={"email":"reader@example.com","password":"reader-test-pass"})
+        assert other.get(url, params=params).status_code == 404

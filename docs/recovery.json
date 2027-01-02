@@ -1,0 +1,13 @@
+{
+  "scenario": "SIGKILL mid-file; two replacement workers",
+  "database": "sqlite",
+  "input_rows": 50000,
+  "input_bytes": 1766697,
+  "rows_before_kill": 500,
+  "attempts": 2,
+  "output_rows": 50000,
+  "duplicate_output_ids": 0,
+  "recovery_seconds": 3.091,
+  "includes_lease_wait": true,
+  "verified_at_unix": 1793052495.067894
+}
